@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 if len(sys.argv) < 2:
-    print("Usage: python3 scripts/audit_live.py https://your-live-url.vercel.app")
+    print("Usage: python3 scripts/audit_live.py https://scopecraft-sow-64z.pages.dev")
     sys.exit(1)
 
 BASE_URL = sys.argv[1].rstrip("/")
@@ -107,7 +107,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Upgrade to Pro").first.click()
     page.wait_for_selector("#upgrade-modal-title")
     hrefs = page.evaluate(
-        "() => Array.from(document.querySelectorAll('a[href*=\"paypal.me\"]')).map(a => a.getAttribute('href'))"
+        "() => Array.from(document.querySelectorAll('a[href*=\"paypal.com/cgi-bin/webscr\"]')).map(a => a.getAttribute('href'))"
     )
     page.screenshot(path=str(SHOTS_DIR / "desktop_pro_modal.png"), full_page=False)
 

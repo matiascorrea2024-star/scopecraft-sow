@@ -5,7 +5,7 @@ const INDEXNOW_KEY = "7d9c4b2e8a1f4c6e9b3d5a7c1e3f5a9b";
 const siteUrlArg = process.argv[2];
 
 if (!siteUrlArg) {
-  console.error("Usage: node scripts/submit_indexnow.mjs https://your-live-domain.vercel.app");
+  console.error("Usage: node scripts/submit_indexnow.mjs https://scopecraft-sow-64z.pages.dev");
   process.exit(1);
 }
 

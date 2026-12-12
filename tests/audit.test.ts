@@ -41,7 +41,7 @@ describe("Scope-Creep Audit Calculator & Client Share Links", () => {
     expect(protectedAudit.estimatedExposureUsd).toBe(0);
     expect(protectedAudit.grade).toBe("Watertight");
 
-    const cardText = buildAuditScorecardText(exposed, "https://scopecraft-sow.vercel.app/audit");
+    const cardText = buildAuditScorecardText(exposed, "https://scopecraft-sow-64z.pages.dev/audit");
     expect(cardText).toContain("0/6 guardrails");
     expect(cardText).toContain("$3,500");
   });

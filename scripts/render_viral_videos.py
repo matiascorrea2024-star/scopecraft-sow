@@ -89,7 +89,7 @@ def make_vertical_slide(eyebrow: str, headline: str, sub: str, badge: str = "", 
         {shot_block}
       </div>
       <div class="cta-bar">
-        <div class="mono" style="font-size:28px;font-weight:600;">scopecraft-sow.vercel.app</div>
+        <div class="mono" style="font-size:28px;font-weight:600;">scopecraft-sow-64z.pages.dev</div>
       </div>
     </body></html>"""
 
@@ -107,7 +107,7 @@ def make_landscape_slide(eyebrow: str, headline: str, sub: str, shot_b64: str = 
         <span class="eyebrow" style="font-size:15px;">{eyebrow}</span>
         <h1 class="serif" style="font-size:62px;">{headline}</h1>
         <p style="font-size:22px;line-height:1.45;color:#52514B;">{sub}</p>
-        <div class="mono" style="font-size:16px;color:#0F5C4A;font-weight:600;">scopecraft-sow.vercel.app</div>
+        <div class="mono" style="font-size:16px;color:#0F5C4A;font-weight:600;">scopecraft-sow-64z.pages.dev</div>
       </div>
       {right}
     </body></html>"""

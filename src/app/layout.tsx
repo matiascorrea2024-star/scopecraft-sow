@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/config/site";
 import "./globals.css";
 
@@ -70,7 +69,6 @@ export default function RootLayout({
     >
       <body className="font-sans bg-canvas text-ink min-h-screen flex flex-col">
         {children}
-        <Analytics />
       </body>
     </html>
   );

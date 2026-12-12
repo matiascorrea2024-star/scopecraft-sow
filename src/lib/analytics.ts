@@ -1,7 +1,5 @@
 "use client";
 
-import { track } from "@vercel/analytics";
-
 export type AnalyticsEvent =
   | "sow_pdf_exported"
   | "sow_markdown_copied"
@@ -25,14 +23,8 @@ export interface LocalFunnelStats {
 
 export function trackEvent(
   name: AnalyticsEvent,
-  props?: Record<string, string | number | boolean>
+  _props?: Record<string, string | number | boolean>
 ): void {
-  try {
-    track(name, props);
-  } catch {
-    // Analytics must never interrupt user workflow
-  }
-
   if (typeof window === "undefined") return;
   try {
     const raw = window.localStorage.getItem(LOCAL_STATS_KEY);

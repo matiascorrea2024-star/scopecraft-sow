@@ -2,10 +2,10 @@
 
 **Fecha:** 27 de noviembre de 2026  
 **Proyecto:** ScopeCraft — Constructor de Statements of Work (SOW) y Change Orders  
-**URL en producción:** https://scopecraft-sow.vercel.app  
+**URL en producción:** https://scopecraft-sow-64z.pages.dev  
 **Lanzamiento Product Hunt (Programado):** https://www.producthunt.com/products/scopecraft-2/scopecraft-2/prelaunch (Viernes 27 nov, 12:01am PT / 05:01am ART)  
 **Repositorio público (GitHub):** https://github.com/matiascorrea2024-star/scopecraft-sow  
-**Cobro PayPal activo:** `https://paypal.me/craftappstudio/12USD` (Pass 30 días) y `https://paypal.me/craftappstudio/79USD` (Pass 365 días)
+**Cobro PayPal activo:** `PayPal IPN ($12 / 10 currencies -> matiascorrea2024@gmail.com)` (Pass 30 días) y `PayPal IPN ($79 / 10 currencies -> matiascorrea2024@gmail.com)` (Pass 365 días)
 
 ---
 
@@ -27,7 +27,7 @@ Después de investigar 3 nichos B2B/prosumer en EE. UU. (`RESEARCH.md`), constru
 
 | Canal / Activo | Estado | Evidencia / Resultado |
 | :--- | :--- | :--- |
-| **App en producción (Vercel `scopecraft-sow`)** | Activo | https://scopecraft-sow.vercel.app (Vercel Analytics + PayPal conectado) |
+| **App en producción (Vercel `scopecraft-sow`)** | Activo | https://scopecraft-sow-64z.pages.dev (Vercel Analytics + PayPal conectado) |
 | **Product Hunt** | **Programado** | `https://www.producthunt.com/products/scopecraft-2/scopecraft-2/prelaunch` — sale hoy Viernes 27 nov 12:01am PT (05:01am ART) con portada `1280x720`, 3 tags (`Productivity`, `Freelance`, `SaaS`), `Free Options` y Maker First Comment guardado |
 | **Google Search Console** | **Verificado + Sitemap enviado** | Propiedad verificada por HTML (`googleeeadd0343e341097.html` + meta tag); `/sitemap.xml` en estado **Correcto** con **33 páginas descubiertas** |
 | **IndexNow (Bing / DuckDuckGo / Yandex)** | **Enviado** | `HTTP/2 200` en `api.indexnow.org/indexnow` y `HTTP/2 202` en `www.bing.com/indexnow` (33 URLs) |
@@ -42,4 +42,4 @@ Después de investigar 3 nichos B2B/prosumer en EE. UU. (`RESEARCH.md`), constru
 
 1. **Product Hunt (ya sale solo a las 05:01am ART):** Durante el día respondé comentarios en `https://www.producthunt.com/products/scopecraft-2?launch=scopecraft-2` usando tu cuenta `@matias_correa`.
 2. **IndieHackers / AlternativeTo / Show HN (5 min):** En IndieHackers dejá 2–3 comentarios útiles con tu cuenta `CraftApp` para destrabar `/new-post`, y en AlternativeTo / Hacker News pegá el copy de `launch_kit/LAUNCH_COPY.md`.
-3. **Primeras ventas y entrega automática:** Si entra un pago por `paypal.me/craftappstudio`, respondés con una línea de `launch_kit/license_keys_500.txt`. Para automatizar 24/7, seguí los 3 pasos de `launch_kit/AUTO_DELIVERY_UPGRADE.md` con Payhip.
+3. **Primeras ventas y entrega automática:** Si entra un pago por `matiascorrea2024@gmail.com (PayPal IPN)`, respondés con una línea de `launch_kit/license_keys_500.txt`. Para automatizar 24/7, seguí los 3 pasos de `launch_kit/AUTO_DELIVERY_UPGRADE.md` con Payhip.

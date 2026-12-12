@@ -1,6 +1,6 @@
 # Auto-Delivery Upgrade Guide (24/7 Automated Keys & Subscriptions)
 
-ScopeCraft currently collects payments immediately via `https://paypal.me/craftappstudio/12USD` (monthly) and `https://paypal.me/craftappstudio/79USD` (annual) and activates Pro using any key from `launch_kit/license_keys_500.txt`.
+ScopeCraft currently collects payments immediately via `PayPal IPN ($12 / 10 currencies -> matiascorrea2024@gmail.com)` (monthly) and `PayPal IPN ($79 / 10 currencies -> matiascorrea2024@gmail.com)` (annual) and activates Pro using any key from `launch_kit/license_keys_500.txt`.
 
 When you are ready for 100% automated 24/7 key delivery with zero manual emailing:
 

@@ -1,13 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Check, KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/Header";
-import { BILLING_PLANS, PlanId } from "@/config/billing";
+import {
+  BILLING_PLANS,
+  PAYPAL_RECEIVER_EMAIL,
+  PlanId,
+  SUPPORTED_CURRENCIES,
+  SupportedCurrency,
+  buildPayPalCheckoutUrl,
+  buildPayoneerInvoiceUrl,
+  formatLocalizedPrice,
+} from "@/config/billing";
 import { trackEvent } from "@/lib/analytics";
 import { saveStoredLicense, verifyLicenseKeyClient } from "@/lib/license";
 
 export function PricingClient() {
+  const [currency, setCurrency] = useState<SupportedCurrency>("USD");
   const [licenseInput, setLicenseInput] = useState("");
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [isPro, setIsPro] = useState(false);
@@ -15,26 +25,10 @@ export function PricingClient() {
   const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
-    let valid = false;
-    let normalized = licenseInput.trim().toUpperCase();
-    let reason = "";
-
-    try {
-      const res = await fetch("/api/license/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: licenseInput }),
-      });
-      const data = (await res.json()) as { valid?: boolean; key?: string; reason?: string };
-      valid = Boolean(data.valid);
-      if (data.key) normalized = data.key;
-      if (data.reason) reason = data.reason;
-    } catch {
-      const fallback = await verifyLicenseKeyClient(licenseInput);
-      valid = fallback.valid;
-      normalized = fallback.normalizedKey;
-      reason = fallback.reason ?? "";
-    }
+    const localCheck = await verifyLicenseKeyClient(licenseInput);
+    const valid = localCheck.valid;
+    const normalized = localCheck.normalizedKey;
+    const reason = localCheck.reason ?? "";
 
     if (valid) {
       saveStoredLicense(normalized);
@@ -62,13 +56,38 @@ export function PricingClient() {
               Pay once per month or year. Keep 100% of your scope margin.
             </h1>
             <p className="text-sm sm:text-base text-ink-secondary mt-3">
-              Start free with zero signup. Upgrade via PayPal when you want white-label studio PDFs, Change Order branching, and all 30 vertical templates.
+              Start free with zero signup. Upgrade via PayPal (10 currencies supported) or Payoneer USD ACH B2B Invoice when you want white-label studio PDFs, Change Order branching, and all 30 vertical templates.
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="Checkout currency selector">
+              <span className="text-xs font-mono uppercase tracking-wider text-ink-muted mr-1">
+                Currency:
+              </span>
+              {SUPPORTED_CURRENCIES.map((cur) => {
+                const active = currency === cur;
+                return (
+                  <button
+                    key={cur}
+                    type="button"
+                    onClick={() => setCurrency(cur)}
+                    aria-pressed={active}
+                    className={`px-3 py-1 rounded-full text-xs font-mono font-medium border transition-colors ${
+                      active
+                        ? "bg-forest text-white border-forest"
+                        : "bg-paper text-ink-secondary border-hairline hover:border-ink"
+                    }`}
+                  >
+                    {cur}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {(["monthly", "annual"] as PlanId[]).map((planId) => {
               const plan = BILLING_PLANS[planId];
+              const localizedPrice = formatLocalizedPrice(plan.priceUsd, currency);
+              const checkoutHref = buildPayPalCheckoutUrl(plan.id, currency);
               return (
                 <div
                   key={plan.id}
@@ -91,10 +110,10 @@ export function PricingClient() {
                     </div>
                     <div className="mt-3 flex items-baseline gap-1">
                       <span className="text-4xl font-semibold text-ink tabular-nums">
-                        ${plan.priceUsd}
+                        {localizedPrice}
                       </span>
                       <span className="text-sm text-ink-muted tabular-nums">
-                        USD {plan.intervalLabel}
+                        {currency} {plan.intervalLabel}
                       </span>
                     </div>
                     <p className="text-xs text-ink-secondary mt-2 leading-relaxed">
@@ -116,25 +135,35 @@ export function PricingClient() {
                     </ul>
                   </div>
 
-                  <a
-                    href={plan.checkoutUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackEvent("paypal_checkout_clicked", {
-                        plan: plan.id,
-                        priceUsd: plan.priceUsd,
-                      })
-                    }
-                    className={`mt-6 w-full min-h-[46px] rounded-md inline-flex items-center justify-center gap-1.5 text-sm font-medium transition-colors ${
-                      planId === "annual"
-                        ? "bg-forest hover:bg-forest-hover text-white"
-                        : "border border-ink bg-paper hover:bg-subtle text-ink"
-                    }`}
-                  >
-                    <span>Checkout ${plan.priceUsd} via PayPal</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </a>
+                  <div className="mt-6 space-y-2">
+                    <a
+                      href={checkoutHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackEvent("paypal_checkout_clicked", {
+                          plan: plan.id,
+                          priceUsd: plan.priceUsd,
+                          currency,
+                        })
+                      }
+                      className={`w-full min-h-[46px] rounded-md inline-flex items-center justify-center gap-1.5 text-sm font-medium transition-colors ${
+                        planId === "annual"
+                          ? "bg-forest hover:bg-forest-hover text-white"
+                          : "border border-ink bg-paper hover:bg-subtle text-ink"
+                      }`}
+                    >
+                      <span>Checkout {localizedPrice} {currency} via PayPal</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                    <a
+                      href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd)}
+                      className="w-full min-h-[40px] rounded-md border border-hairline bg-canvas hover:border-ink text-xs font-medium text-ink-secondary hover:text-ink inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Payoneer USD ACH (XX-1737) / B2B Invoice</span>
+                    </a>
+                  </div>
                 </div>
               );
             })}
@@ -149,7 +178,7 @@ export function PricingClient() {
               <h2 className="font-serif text-2xl text-ink">Activate License Key</h2>
             </div>
             <p className="text-xs text-ink-secondary leading-relaxed">
-              Pay via <span className="font-mono text-ink">paypal.me/craftappstudio</span> (one-time monthly or annual pass, no unexpected auto-rebilling) and include your preferred email in the PayPal note. Once you receive your{" "}
+              Pay via PayPal IPN (<span className="font-mono text-ink">{PAYPAL_RECEIVER_EMAIL}</span>) or request a Payoneer USD ACH B2B invoice (one-time monthly or annual pass, no unexpected auto-rebilling) and include your preferred email in the note. Once you receive your{" "}
               <span className="font-mono text-ink">SC-PRO-XXXX-XXXX-XXXX</span> key, paste it below to unlock Pro on this browser. Save your key email if you switch devices.
             </p>
             <form onSubmit={handleActivate} className="flex flex-col sm:flex-row gap-2.5">

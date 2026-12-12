@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 import { CurrencyCode, DeliverableItem, MilestoneItem, SowDocument } from "@/types/sow";
 
 export interface CalculatedMilestone extends MilestoneItem {
@@ -245,7 +246,7 @@ export function generateMarkdownExport(doc: SowDocument, isPro: boolean): string
   );
 
   if (!isPro) {
-    lines.push("---", "*Prepared with ScopeCraft — https://scopecraft-sow.vercel.app*");
+    lines.push("---", `*Prepared with ScopeCraft — ${SITE_URL}*`);
   } else if (doc.brand.customFooter.trim()) {
     lines.push("---", `*${doc.brand.customFooter.trim()}*`);
   }
@@ -286,7 +287,7 @@ export function generateShareableSummary(doc: SowDocument, isPro: boolean): stri
   ];
 
   if (!isPro) {
-    lines.push("", "Prepared with ScopeCraft · https://scopecraft-sow.vercel.app");
+    lines.push("", `Prepared with ScopeCraft · ${SITE_URL}`);
   } else if (doc.brand.customFooter.trim()) {
     lines.push("", doc.brand.customFooter.trim());
   }

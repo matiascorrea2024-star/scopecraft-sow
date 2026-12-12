@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME, SITE_PARENT } from "@/config/site";
+import { HUB_URL, RATECRAFT_URL, SITE_NAME, SITE_PARENT } from "@/config/site";
 
 export function Footer() {
   return (
@@ -31,7 +31,7 @@ export function Footer() {
             Pricing &amp; License
           </Link>
           <a
-            href="https://ratecraft-app.vercel.app"
+            href={RATECRAFT_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-white"
@@ -39,7 +39,7 @@ export function Footer() {
             RateCraft Pricing
           </a>
           <a
-            href="https://craftapp-hub.vercel.app/invoice-followup"
+            href={`${HUB_URL}/invoice-followup`}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-white"
@@ -47,7 +47,7 @@ export function Footer() {
             InvoiceFollowUp
           </a>
           <a
-            href="https://craftapp-hub.vercel.app"
+            href={HUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-white"

@@ -1,6 +1,6 @@
 # ScopeCraft — Watertight Statements of Work & Change Orders
 
-**Live Production App:** [https://scopecraft-sow.vercel.app](https://scopecraft-sow.vercel.app)
+**Live Production App:** [https://scopecraft-sow-64z.pages.dev](https://scopecraft-sow-64z.pages.dev)
 
 Built by **CraftApp Studio**, ScopeCraft is a zero-signup Statement of Work (SOW) and Change Order studio designed for independent engineers, designers, consultants, agencies, and trade contractors.
 

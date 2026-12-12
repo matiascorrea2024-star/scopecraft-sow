@@ -43,7 +43,7 @@ Research across Reddit (`r/SaaS`, `r/freelance`, `r/projectmanagement`, `r/msp`)
 
 - **Product Name:** **ScopeCraft** (by CraftApp Studio)
 - **Free Tier ($0, No Signup):** Full interactive SOW builder usable in <30 seconds above the fold, live Scope-Protection Score (0–100), 5 core industry presets, explicit Out-of-Scope Exclusions builder, Milestone Schedule calculator, up to 2 saved local drafts, Markdown export, and instant US Letter PDF export with subtle `"Prepared with ScopeCraft"` footer.
-- **Pro Tier ($12/mo or $79/yr via `https://paypal.me/craftappstudio`):**
+- **Pro Tier ($12/mo or $79/yr via `PayPal IPN (matiascorrea2024@gmail.com)`):**
   1. **Zero Watermark & White-Label Studio Branding** (upload custom logo, pick custom brand accent color, replace ScopeCraft footer with your own firm's confidential footer).
   2. **1-Click Change Order Mode** (convert any SOW or draft into a formal Change Order with net investment delta and timeline impact).
   3. **All 30 Industry Templates & Pro Clause Library** (IP transfer on full payment, kill fee, late-fee interest, warranty window).

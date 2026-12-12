@@ -1,8 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, KeyRound, ShieldCheck, X } from "lucide-react";
-import { BILLING_PLANS, PlanId, SUPPORT_EMAIL } from "@/config/billing";
+import { ArrowUpRight, Check, Copy, KeyRound, Mail, ShieldCheck, X } from "lucide-react";
+import {
+  BILLING_PLANS,
+  PAYPAL_RECEIVER_EMAIL,
+  PlanId,
+  SUPPORTED_CURRENCIES,
+  SUPPORT_EMAIL,
+  SupportedCurrency,
+  buildPayPalCheckoutUrl,
+  buildPayoneerInvoiceUrl,
+  formatLocalizedPrice,
+} from "@/config/billing";
 import { trackEvent } from "@/lib/analytics";
 import { verifyLicenseKeyClient } from "@/lib/license";
 
@@ -24,6 +34,7 @@ export function UpgradeModal({
   onDeactivate,
 }: UpgradeModalProps) {
   const [selectedPlan, setSelectedPlan] = useState<PlanId>("annual");
+  const [currency, setCurrency] = useState<SupportedCurrency>("USD");
   const [licenseInput, setLicenseInput] = useState("");
   const [statusMessage, setStatusMessage] = useState<{
     type: "error" | "success";
@@ -52,30 +63,10 @@ export function UpgradeModal({
     setVerifying(true);
 
     try {
-      let valid = false;
-      let normalized = licenseInput.trim().toUpperCase();
-      let reason = "";
-
-      try {
-        const res = await fetch("/api/license/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key: licenseInput }),
-        });
-        const data = (await res.json()) as {
-          valid?: boolean;
-          key?: string;
-          reason?: string;
-        };
-        valid = Boolean(data.valid);
-        if (data.key) normalized = data.key;
-        if (data.reason) reason = data.reason;
-      } catch {
-        const localCheck = await verifyLicenseKeyClient(licenseInput);
-        valid = localCheck.valid;
-        normalized = localCheck.normalizedKey;
-        reason = localCheck.reason ?? "";
-      }
+      const localCheck = await verifyLicenseKeyClient(licenseInput);
+      const valid = localCheck.valid;
+      const normalized = localCheck.normalizedKey;
+      const reason = localCheck.reason ?? "";
 
       if (valid) {
         trackEvent("pro_license_activated", { plan: selectedPlan });
@@ -151,10 +142,36 @@ export function UpgradeModal({
             </div>
           ) : (
             <>
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Currency selector">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted mr-1">
+                  Currency:
+                </span>
+                {SUPPORTED_CURRENCIES.map((cur) => {
+                  const active = currency === cur;
+                  return (
+                    <button
+                      key={cur}
+                      type="button"
+                      onClick={() => setCurrency(cur)}
+                      aria-pressed={active}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-medium border transition-colors ${
+                        active
+                          ? "bg-forest text-white border-forest"
+                          : "bg-canvas text-ink-secondary border-hairline hover:border-ink"
+                      }`}
+                    >
+                      {cur}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {(["monthly", "annual"] as PlanId[]).map((planId) => {
                   const plan = BILLING_PLANS[planId];
                   const isSelected = selectedPlan === planId;
+                  const localizedPrice = formatLocalizedPrice(plan.priceUsd, currency);
+                  const checkoutHref = buildPayPalCheckoutUrl(plan.id, currency);
                   return (
                     <div
                       key={plan.id}
@@ -177,17 +194,17 @@ export function UpgradeModal({
                       </div>
                       <div className="mt-2 flex items-baseline gap-1">
                         <span className="font-sans text-3xl font-semibold text-ink tabular-nums">
-                          ${plan.priceUsd}
+                          {localizedPrice}
                         </span>
                         <span className="text-sm text-ink-muted tabular-nums">
-                          USD {plan.intervalLabel}
+                          {currency} {plan.intervalLabel}
                         </span>
                       </div>
                       <p className="text-xs text-ink-secondary mt-2 leading-relaxed">
                         {plan.description}
                       </p>
                       <a
-                        href={plan.checkoutUrl}
+                        href={checkoutHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => {
@@ -195,6 +212,7 @@ export function UpgradeModal({
                           trackEvent("paypal_checkout_clicked", {
                             plan: plan.id,
                             priceUsd: plan.priceUsd,
+                            currency,
                           });
                         }}
                         className={`mt-4 w-full min-h-[44px] px-4 rounded-md inline-flex items-center justify-center gap-1.5 text-sm font-medium transition-colors ${
@@ -203,8 +221,16 @@ export function UpgradeModal({
                             : "bg-paper border border-hairline hover:border-ink text-ink"
                         }`}
                       >
-                        <span>Pay ${plan.priceUsd} via PayPal</span>
+                        <span>Pay {localizedPrice} {currency} via PayPal</span>
                         <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                      <a
+                        href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-2 w-full min-h-[36px] px-3 rounded-md border border-hairline bg-paper hover:border-ink text-[11px] font-medium text-ink-secondary hover:text-ink inline-flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>Payoneer USD ACH (XX-1737) / B2B Invoice</span>
                       </a>
                     </div>
                   );
@@ -217,9 +243,7 @@ export function UpgradeModal({
                 </p>
                 <ol className="text-xs text-ink-secondary space-y-1 list-decimal list-inside leading-relaxed">
                   <li>
-                    Complete payment via{" "}
-                    <span className="font-mono text-ink">paypal.me/craftappstudio</span>{" "}
-                    (no automatic recurring charge unless switched to subscription). Include your preferred delivery email in the PayPal note.
+                    Complete payment via PayPal IPN (<span className="font-mono text-ink">{PAYPAL_RECEIVER_EMAIL}</span>) in any of 10 supported currencies, or request a Payoneer USD ACH B2B invoice. Include your preferred delivery email in the note.
                   </li>
                   <li>
                     Your unique <span className="font-mono text-ink">SC-PRO-...</span> license key is sent to that email (typically within a few hours; reach{" "}
