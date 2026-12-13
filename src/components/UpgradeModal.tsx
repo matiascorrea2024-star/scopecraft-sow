@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Copy, KeyRound, Mail, ShieldCheck, X } from "lucide-react";
 import {
   BILLING_PLANS,
@@ -12,6 +12,7 @@ import {
   buildPayPalCheckoutUrl,
   buildPayoneerInvoiceUrl,
   formatLocalizedPrice,
+  getOrCreateBuyerNonce,
 } from "@/config/billing";
 import { trackEvent } from "@/lib/analytics";
 import { verifyLicenseKeyClient } from "@/lib/license";
@@ -42,6 +43,11 @@ export function UpgradeModal({
   } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
+  const [buyerNonce, setBuyerNonce] = useState("");
+
+  useEffect(() => {
+    setBuyerNonce(getOrCreateBuyerNonce());
+  }, []);
 
   if (!open) return null;
 
@@ -171,7 +177,11 @@ export function UpgradeModal({
                   const plan = BILLING_PLANS[planId];
                   const isSelected = selectedPlan === planId;
                   const localizedPrice = formatLocalizedPrice(plan.priceUsd, currency);
-                  const checkoutHref = buildPayPalCheckoutUrl(plan.id, currency);
+                  const checkoutHref = buildPayPalCheckoutUrl(
+                    plan.id,
+                    currency,
+                    buyerNonce || undefined
+                  );
                   return (
                     <div
                       key={plan.id}

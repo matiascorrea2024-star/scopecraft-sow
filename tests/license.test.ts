@@ -35,6 +35,11 @@ describe("License Engine & Billing Config", () => {
     expect(eurAnnual.searchParams.get("currency_code")).toBe("EUR");
     expect(eurAnnual.searchParams.get("amount")).toBe("69.00");
 
+    const withNonce = new URL(buildPayPalCheckoutUrl("annual", "USD", "sc_buyer555", "/pricing"));
+    expect(withNonce.searchParams.get("custom")).toBe("scopecraft|annual|sc_buyer555");
+    expect(withNonce.searchParams.get("return")).toBe("https://scopecraft-sow-64z.pages.dev/pricing?paid=1&nonce=sc_buyer555");
+    expect(withNonce.searchParams.get("rm")).toBe("1");
+
     const payoneerHref = buildPayoneerInvoiceUrl("ScopeCraft Pro (365-Day Pass)", 79);
     expect(payoneerHref.startsWith("mailto:matiascorrea2024@gmail.com?")).toBe(true);
     expect(decodeURIComponent(payoneerHref)).toContain("Payoneer USD ACH (XX-1737)");

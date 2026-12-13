@@ -1,26 +1,113 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, Check, KeyRound, Mail, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Check, Copy, KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/Header";
 import {
   BILLING_PLANS,
   PAYPAL_RECEIVER_EMAIL,
   PlanId,
+  STOREDOCTOR_UNLOCK_URL,
   SUPPORTED_CURRENCIES,
+  SUPPORT_EMAIL,
   SupportedCurrency,
   buildPayPalCheckoutUrl,
   buildPayoneerInvoiceUrl,
   formatLocalizedPrice,
+  getOrCreateBuyerNonce,
 } from "@/config/billing";
 import { trackEvent } from "@/lib/analytics";
-import { saveStoredLicense, verifyLicenseKeyClient } from "@/lib/license";
+import { getStoredLicense, saveStoredLicense, verifyLicenseKeyClient } from "@/lib/license";
 
 export function PricingClient() {
   const [currency, setCurrency] = useState<SupportedCurrency>("USD");
   const [licenseInput, setLicenseInput] = useState("");
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [isPro, setIsPro] = useState(false);
+  const [buyerNonce, setBuyerNonce] = useState("");
+  const [unlockStatus, setUnlockStatus] = useState<"idle" | "polling" | "unlocked" | "timeout">("idle");
+  const [unlockedKey, setUnlockedKey] = useState("");
+  const [copiedKey, setCopiedKey] = useState(false);
+
+  useEffect(() => {
+    const localNonce = getOrCreateBuyerNonce();
+    setBuyerNonce(localNonce);
+
+    const existing = getStoredLicense();
+    if (existing) {
+      verifyLicenseKeyClient(existing).then((res) => {
+        if (res.valid) setIsPro(true);
+      });
+    }
+
+    const sp = new URLSearchParams(window.location.search);
+    const directActivate = (sp.get("activate") || "").trim();
+    if (directActivate) {
+      verifyLicenseKeyClient(directActivate).then((res) => {
+        if (res.valid) {
+          saveStoredLicense(res.normalizedKey);
+          setIsPro(true);
+          setLicenseInput(res.normalizedKey);
+          setUnlockedKey(res.normalizedKey);
+          setUnlockStatus("unlocked");
+          trackEvent("pro_license_activated", { source: "url_activate_pricing" });
+        }
+      });
+      return;
+    }
+
+    const isPaid = sp.get("paid") === "1";
+    const pollNonce = (sp.get("nonce") || "").trim() || (isPaid ? localNonce : "");
+    if (!isPaid || !pollNonce) return;
+
+    let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setUnlockStatus("polling");
+
+    const poll = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      try {
+        const resp = await fetch(
+          `${STOREDOCTOR_UNLOCK_URL}?nonce=${encodeURIComponent(pollNonce)}&fast=1`
+        );
+        const json = (await resp.json()) as {
+          ok?: boolean;
+          unlocked?: boolean;
+          issuedKeys?: { scopecraft?: string } | null;
+        };
+        const issuedRaw = json?.issuedKeys?.scopecraft;
+        if (json?.unlocked && issuedRaw) {
+          const check = await verifyLicenseKeyClient(issuedRaw);
+          if (check.valid && !cancelled) {
+            saveStoredLicense(check.normalizedKey);
+            setIsPro(true);
+            setLicenseInput(check.normalizedKey);
+            setUnlockedKey(check.normalizedKey);
+            setUnlockStatus("unlocked");
+            trackEvent("pro_license_activated", { source: "paypal_ipn_auto_pricing" });
+            return;
+          }
+        }
+      } catch {
+        // Retry up to 12 times
+      }
+      if (!cancelled) {
+        if (attempts < 12) {
+          timer = setTimeout(poll, 2500);
+        } else {
+          setUnlockStatus("timeout");
+        }
+      }
+    };
+
+    void poll();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,6 +133,58 @@ export function PricingClient() {
   return (
     <>
       <Header isPro={isPro} />
+      {unlockStatus !== "idle" && (
+        <div
+          className={`border-b px-4 sm:px-6 py-3.5 text-xs ${
+            unlockStatus === "unlocked"
+              ? "bg-forest-tint border-forest/30 text-ink"
+              : "bg-subtle border-hairline text-ink"
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="max-w-[1120px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            {unlockStatus === "polling" && (
+              <p className="font-medium">
+                Verifying your PayPal payment on Cloudflare Edge — issuing your SC-PRO license key automatically...
+              </p>
+            )}
+            {unlockStatus === "unlocked" && (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-forest shrink-0" />
+                  <span className="font-semibold">ScopeCraft Pro Unlocked:</span>
+                  <code className="px-2 py-0.5 rounded bg-paper border border-forest/30 font-mono font-bold text-ink">
+                    {unlockedKey}
+                  </code>
+                  <span className="text-ink-secondary">(Saved to this browser — copy key for backup)</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(unlockedKey);
+                      setCopiedKey(true);
+                      setTimeout(() => setCopiedKey(false), 2000);
+                    } catch {
+                      // Ignore
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-forest text-white font-medium"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{copiedKey ? "Copied!" : "Copy Key"}</span>
+                </button>
+              </>
+            )}
+            {unlockStatus === "timeout" && (
+              <p className="font-medium">
+                PayPal IPN confirmation is still settling. Refresh in 15 seconds or email {SUPPORT_EMAIL} with your transaction ID.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
       <main className="flex-1 bg-canvas">
         <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-12 space-y-12">
           <div className="max-w-2xl pb-6 border-b border-hairline">
@@ -87,7 +226,12 @@ export function PricingClient() {
             {(["monthly", "annual"] as PlanId[]).map((planId) => {
               const plan = BILLING_PLANS[planId];
               const localizedPrice = formatLocalizedPrice(plan.priceUsd, currency);
-              const checkoutHref = buildPayPalCheckoutUrl(plan.id, currency);
+              const checkoutHref = buildPayPalCheckoutUrl(
+                plan.id,
+                currency,
+                buyerNonce || undefined,
+                "/pricing"
+              );
               return (
                 <div
                   key={plan.id}

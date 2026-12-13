@@ -60,7 +60,29 @@ export const PAYPAL_WEB_URL = "https://www.paypal.com/cgi-bin/webscr";
 export const PAYPAL_RECEIVER_EMAIL = "matiascorrea2024@gmail.com";
 export const PAYPAL_IPN_URL =
   "https://storedoctor.storedoctor-ai.workers.dev/api/paypal-ipn";
+export const STOREDOCTOR_UNLOCK_URL =
+  "https://storedoctor.storedoctor-ai.workers.dev/api/unlock-status";
 export const SUPPORT_EMAIL = "matiascorrea2024@gmail.com";
+export const BUYER_NONCE_STORAGE_KEY = "scopecraft_buyer_nonce_v1";
+
+export function getOrCreateBuyerNonce(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const existing = window.localStorage.getItem(BUYER_NONCE_STORAGE_KEY);
+    if (existing && /^sc_[a-z0-9]{8,32}$/i.test(existing)) {
+      return existing;
+    }
+    const rand =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().replace(/-/g, "").slice(0, 16)
+        : Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const created = `sc_${rand}`;
+    window.localStorage.setItem(BUYER_NONCE_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return `sc_${Math.random().toString(36).slice(2, 14)}`;
+  }
+}
 
 export function getLocalizedAmount(priceUsd: number, currency: SupportedCurrency): string {
   const meta = CURRENCY_META[currency];
@@ -80,13 +102,20 @@ export const BILLING_PROVIDER: BillingProvider =
 
 export function buildPayPalCheckoutUrl(
   plan: PlanId,
-  currency: SupportedCurrency = "USD"
+  currency: SupportedCurrency = "USD",
+  nonce?: string,
+  returnPath = ""
 ): string {
   const priceUsd = plan === "monthly" ? 12 : 79;
   const itemName =
     plan === "monthly"
       ? "ScopeCraft Pro (30-Day Pass)"
       : "ScopeCraft Pro (365-Day Pass)";
+  const cleanNonce = (nonce || "").trim();
+  const baseReturn = `${SITE_URL}${returnPath}`;
+  const returnUrl = cleanNonce
+    ? `${baseReturn}?paid=1&nonce=${encodeURIComponent(cleanNonce)}`
+    : `${baseReturn}?paid=1`;
   const params = new URLSearchParams({
     cmd: "_xclick",
     business: PAYPAL_RECEIVER_EMAIL,
@@ -94,9 +123,10 @@ export function buildPayPalCheckoutUrl(
     amount: getLocalizedAmount(priceUsd, currency),
     currency_code: currency,
     no_shipping: "1",
-    custom: `scopecraft|${plan}|scopecraft-sow-64z.pages.dev`,
+    rm: "1",
+    custom: `scopecraft|${plan}|${cleanNonce || "scopecraft-sow-64z.pages.dev"}`,
     notify_url: PAYPAL_IPN_URL,
-    return: `${SITE_URL}?paid=1`,
+    return: returnUrl,
   });
   return `${PAYPAL_WEB_URL}?${params.toString()}`;
 }
