@@ -1906,21 +1906,35 @@ export function getTemplateBySlug(slug: string): SowTemplate | undefined {
   return SOW_TEMPLATES.find((t) => t.slug === slug);
 }
 
+export const DEFAULT_BASELINE_ISO = "2026-12-12";
+
+export function addUtcDays(baseIso: string, days: number): string {
+  const safe = /^\d{4}-\d{2}-\d{2}$/.test(baseIso) ? baseIso : DEFAULT_BASELINE_ISO;
+  const d = new Date(`${safe}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function getLocalTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export function buildDocumentFromTemplate(
   template: SowTemplate,
-  existingBrand?: SowDocument["brand"]
+  existingBrand?: SowDocument["brand"],
+  options?: { referenceDateIso?: string; idSuffix?: string }
 ): SowDocument {
-  const today = new Date();
-  const plusDays = (days: number) => {
-    const d = new Date(today);
-    d.setDate(d.getDate() + days);
-    return d.toISOString().slice(0, 10);
-  };
+  const baseIso = options?.referenceDateIso ?? DEFAULT_BASELINE_ISO;
+  const plusDays = (days: number) => addUtcDays(baseIso, days);
 
   const preset = template.presetDocument;
 
   return {
-    id: `doc-${Date.now()}`,
+    id: options?.idSuffix ? `doc-${options.idSuffix}` : `doc-${template.slug}`,
     mode: preset.mode,
     templateSlug: template.slug,
     documentNumber: preset.documentNumber,

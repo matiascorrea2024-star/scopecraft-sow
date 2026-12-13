@@ -79,4 +79,22 @@ describe("SOW Financial & Scope Protection Math", () => {
     expect(freeSummary).toContain("Prepared with ScopeCraft");
     expect(proSummary).not.toContain("Prepared with ScopeCraft");
   });
+
+  it("builds deterministic SSR-safe initial documents without clock drift", () => {
+    const a = buildDocumentFromTemplate(SOW_TEMPLATES[0]);
+    const b = buildDocumentFromTemplate(SOW_TEMPLATES[0]);
+    expect(a.id).toBe(b.id);
+    expect(a.issueDate).toBe("2026-12-12");
+    expect(a.validUntil).toBe("2026-12-26");
+    expect(a.targetStartDate).toBe("2026-12-17");
+    expect(a.targetEndDate).toBe("2027-01-16");
+
+    const custom = buildDocumentFromTemplate(SOW_TEMPLATES[0], undefined, {
+      referenceDateIso: "2026-12-30",
+      idSuffix: "live1",
+    });
+    expect(custom.id).toBe("doc-live1");
+    expect(custom.issueDate).toBe("2026-12-30");
+    expect(custom.validUntil).toBe("2027-01-13");
+  });
 });

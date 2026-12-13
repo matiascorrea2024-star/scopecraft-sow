@@ -25,8 +25,10 @@ import { Header } from "@/components/Header";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { SITE_URL } from "@/config/site";
 import {
+  addUtcDays,
   buildDocumentFromTemplate,
   COMMON_EXCLUSIONS,
+  getLocalTodayIso,
   getTemplateBySlug,
   SCOPE_BLOCKS,
   SOW_TEMPLATES,
@@ -124,16 +126,38 @@ export function SowStudio({ initialTemplateSlug }: SowStudioProps) {
       // Ignore parse errors
     }
 
+    let loadedUrlTemplate = false;
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const tplSlug = params.get("template");
       if (tplSlug) {
         const tpl = getTemplateBySlug(tplSlug);
         if (tpl) {
-          setDoc((prev) => buildDocumentFromTemplate(tpl, prev.brand));
+          loadedUrlTemplate = true;
+          setDoc((prev) =>
+            buildDocumentFromTemplate(tpl, prev.brand, {
+              referenceDateIso: getLocalTodayIso(),
+              idSuffix: String(Date.now()),
+            })
+          );
           trackEvent("template_loaded", { slug: tpl.slug, source: "url" });
         }
       }
+    }
+
+    if (!loadedUrlTemplate) {
+      const todayIso = getLocalTodayIso();
+      setDoc((prev) => {
+        if (!prev.id.startsWith("doc-") || !prev.id.includes(prev.templateSlug)) return prev;
+        return {
+          ...prev,
+          id: `doc-${Date.now()}`,
+          issueDate: addUtcDays(todayIso, 0),
+          validUntil: addUtcDays(todayIso, 14),
+          targetStartDate: addUtcDays(todayIso, 5),
+          targetEndDate: addUtcDays(todayIso, 35),
+        };
+      });
     }
   }, []);
 
@@ -162,7 +186,12 @@ export function SowStudio({ initialTemplateSlug }: SowStudioProps) {
   const handleLoadTemplate = (slug: string) => {
     const tpl = getTemplateBySlug(slug);
     if (!tpl) return;
-    setDoc((prev) => buildDocumentFromTemplate(tpl, prev.brand));
+    setDoc((prev) =>
+      buildDocumentFromTemplate(tpl, prev.brand, {
+        referenceDateIso: getLocalTodayIso(),
+        idSuffix: String(Date.now()),
+      })
+    );
     trackEvent("template_loaded", { slug: tpl.slug, isProTemplate: tpl.isProTemplate });
     showToast(`Loaded ${tpl.shortName}`);
   };
@@ -1754,7 +1783,12 @@ export function SowStudio({ initialTemplateSlug }: SowStudioProps) {
                     type="button"
                     onClick={() => {
                       const tpl = getTemplateBySlug(doc.templateSlug) ?? SOW_TEMPLATES[0];
-                      setDoc((prev) => buildDocumentFromTemplate(tpl, prev.brand));
+                      setDoc((prev) =>
+                        buildDocumentFromTemplate(tpl, prev.brand, {
+                          referenceDateIso: getLocalTodayIso(),
+                          idSuffix: String(Date.now()),
+                        })
+                      );
                       showToast("Reset to template baseline.");
                     }}
                     title="Reset to template defaults"
