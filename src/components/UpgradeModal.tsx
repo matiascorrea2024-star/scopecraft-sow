@@ -225,7 +225,7 @@ export function UpgradeModal({
                         <ArrowUpRight className="w-4 h-4" />
                       </a>
                       <a
-                        href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd)}
+                        href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd, currency)}
                         onClick={(e) => e.stopPropagation()}
                         className="mt-2 w-full min-h-[36px] px-3 rounded-md border border-hairline bg-paper hover:border-ink text-[11px] font-medium text-ink-secondary hover:text-ink inline-flex items-center justify-center gap-1.5 transition-colors"
                       >

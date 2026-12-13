@@ -157,7 +157,7 @@ export function PricingClient() {
                       <ArrowUpRight className="w-4 h-4" />
                     </a>
                     <a
-                      href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd)}
+                      href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd, currency)}
                       className="w-full min-h-[40px] rounded-md border border-hairline bg-canvas hover:border-ink text-xs font-medium text-ink-secondary hover:text-ink inline-flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Mail className="w-3.5 h-3.5" />

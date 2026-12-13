@@ -101,10 +101,17 @@ export function buildPayPalCheckoutUrl(
   return `${PAYPAL_WEB_URL}?${params.toString()}`;
 }
 
-export function buildPayoneerInvoiceUrl(planName: string, priceUsd: number): string {
-  const subject = encodeURIComponent(`${planName} - Payoneer USD ACH Invoice ($${priceUsd})`);
+export function buildPayoneerInvoiceUrl(
+  planName: string,
+  priceUsd: number,
+  currency: SupportedCurrency = "USD"
+): string {
+  const localLabel = `${formatLocalizedPrice(priceUsd, currency)} ${currency}`;
+  const amountSummary =
+    currency === "USD" ? `$${priceUsd} USD` : `${localLabel} ($${priceUsd} USD ACH equivalent)`;
+  const subject = encodeURIComponent(`${planName} - Payoneer USD ACH Invoice (${amountSummary})`);
   const body = encodeURIComponent(
-    `Hi ScopeCraft / CraftApp Studio,\n\nPlease send a Payoneer USD ACH (XX-1737) / B2B Invoice for:\nPlan: ${planName} ($${priceUsd} USD)\nPreferred Rail: Payoneer USD ACH (XX-1737) / B2B Invoice\nDelivery Email: `
+    `Hi ScopeCraft / CraftApp Studio,\n\nPlease send a Payoneer USD ACH (XX-1737) / B2B Invoice for:\nPlan: ${planName} (${amountSummary})\nPreferred Rail: Payoneer USD ACH (XX-1737) / B2B Invoice\nDelivery Email: `
   );
   return `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
 }
