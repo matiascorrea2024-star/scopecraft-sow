@@ -167,7 +167,7 @@ export default async function TemplateDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            <div className="shrink-0">
+            <div className="shrink-0 flex flex-wrap gap-3">
               <Link
                 href={`/?template=${tpl.slug}#studio`}
                 className="min-h-[48px] px-6 rounded-md bg-forest hover:bg-forest-hover text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
@@ -175,6 +175,17 @@ export default async function TemplateDetailPage({ params }: PageProps) {
                 <span>Open in ScopeCraft Builder</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
+              {tpl.slug === "shopify-store-build-sow" && (
+                <a
+                  href="https://storedoctor.storedoctor-ai.workers.dev/sprint?utm_source=scopecraft&utm_medium=template_sow&utm_campaign=m3_ecosystem"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[48px] px-5 rounded-md border border-hairline bg-paper hover:border-forest text-ink text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <span>Run StoreDoctor Shopify Audit</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </section>
 

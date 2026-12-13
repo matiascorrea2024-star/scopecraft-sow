@@ -54,6 +54,38 @@ export function Footer() {
           >
             CraftApp Hub
           </a>
+          <a
+            href="https://storedoctor.storedoctor-ai.workers.dev/sprint?utm_source=scopecraft&utm_medium=footer&utm_campaign=m3_ecosystem"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-400 hover:text-emerald-300 font-medium"
+          >
+            StoreDoctor Audit
+          </a>
+          <a
+            href="https://contra.com/matias_correa_rnw0nibm?utm_source=scopecraft&utm_medium=footer&utm_campaign=m3_ecosystem"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-white"
+          >
+            Contra Payoneer Kits
+          </a>
+          <a
+            href="https://lumagoods.store/products/freelancer-bookkeeping-tax-prep-system-2027?utm_source=scopecraft&utm_medium=footer&utm_campaign=m3_ecosystem"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-white"
+          >
+            Bookkeeping Kit ($19)
+          </a>
+          <a
+            href="https://lumagoods.store/products/complete-life-and-freelancer-pro-vault-2027?utm_source=scopecraft&utm_medium=footer&utm_campaign=m3_ecosystem"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-white"
+          >
+            Freelancer Vault ($29)
+          </a>
         </div>
       </div>
     </footer>

@@ -35,4 +35,8 @@ npm run dev
 - `src/components/` — Split-screen `SowStudio` workbench, `UpgradeModal`, `TemplatesCatalog`, and editorial landing sections.
 - `src/data/templates.ts` — 30 industry-specific SOW and Change Order presets with scope-trap checklists and FAQs.
 - `src/lib/` — Pure financial & Scope-Protection math (`sowMath.ts`), client PDF engine (`pdfExport.ts`), and license verification (`license.ts`).
-- `src/config/billing.ts` — Centralized PayPal / Payhip / PayPal Subscriptions billing configuration.
+- `src/config/billing.ts` — Centralized 10-currency PayPal IPN & Payoneer ACH billing configuration.
+
+## Connected LunaStudio Ecosystem
+- **Shopify GMC / GEO / EU EAA Turnkey Sprint ($0 Upfront):** [StoreDoctor Sprint](https://storedoctor.storedoctor-ai.workers.dev/sprint?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
+- **Payoneer Excel Systems & Kits:** [Contra Profile](https://contra.com/matias_correa_rnw0nibm?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem) · [Freelancer Pro Vault ($29)](https://lumagoods.store/products/complete-life-and-freelancer-pro-vault-2027?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
